@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bird of the Day</title>
+<meta name="theme-color" content="#23463a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, curious, a small daily gift
+   IDEA: a collectible field card, one per day, dealt onto a table coloured by the bird's habitat
+   PICTURE: the bird's photo fills the top of the card; wingspan drawn against a human arm span
+   COLOUR and TYPE: habitat colour as the table, white card, status colour as the one sharp accent. Fraunces + Figtree
+   LAYOUT: one centred card, photo, name, stat grid, fact, then day controls */
+:root{color-scheme:light dark;--card:light-dark(#ffffff,#15191e);--ink:light-dark(#1b2026,#eceff2);--soft:light-dark(#5d6670,#9aa4ae);--line:light-dark(#e6e9ec,#2a3038);--chip:light-dark(#f2f4f5,#1f252c);--hab:#23463a;--hab2:#2f5d4d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--hab);transition:background .6s}
+body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;background:radial-gradient(120% 70% at 50% 0%,var(--hab2),var(--hab));transition:background .6s;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:clip}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--hab2) 70%,#000),color-mix(in srgb,var(--hab) 60%,#000))}}
+:root[data-theme=dark] body{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--hab2) 70%,#000),color-mix(in srgb,var(--hab) 60%,#000))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 28px}
+header{display:flex;align-items:baseline;justify-content:space-between;color:#fff;padding:4px 6px 12px;gap:12px}
+header h1{font:700 22px/1.1 Fraunces,Georgia,serif;margin:0;letter-spacing:.005em}
+header time{font-size:14px;opacity:.85;white-space:nowrap}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Bird of the Day</h1><time id="date"></time></header>
+
+<style>
+.card{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 24px 50px -18px rgba(0,0,0,.55);touch-action:pan-y}
+.card.in{animation:deal .45s cubic-bezier(.2,.8,.2,1)}
+.card.inL{animation:dealL .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes deal{from{opacity:0;transform:translateX(40px) rotate(2deg)}}
+@keyframes dealL{from{opacity:0;transform:translateX(-40px) rotate(-2deg)}}
+.photo{position:relative;aspect-ratio:4/3;background:linear-gradient(160deg,var(--hab2),var(--hab));overflow:hidden}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:0;transition:opacity .5s}
+.photo img.ok{opacity:1}
+.photo .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.35)}
+.photo .ph svg{width:38%;height:auto}
+.credit{position:absolute;right:0;bottom:0;left:0;padding:22px 12px 7px;font-size:11px;line-height:1.3;color:rgba(255,255,255,.88);background:linear-gradient(transparent,rgba(0,0,0,.55));text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.credit a{color:inherit}
+.hab{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+.hab span{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);color:#1b2026;border-radius:999px;padding:4px 10px 4px 7px;font-size:13px;font-weight:600}
+.hab svg{width:16px;height:16px}
+.body{padding:18px 20px 20px}
+.name{font:700 clamp(28px,8vw,36px)/1.05 Fraunces,Georgia,serif;margin:0;text-wrap:balance}
+.sci{font:italic 400 16px/1.3 Fraunces,Georgia,serif;color:var(--soft);margin:4px 0 0}
+.status{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:600;padding:3px 10px 3px 8px;border-radius:999px;background:var(--chip)}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--st)}
+</style>
+<article class="card" id="card">
+  <div class="photo"><div class="ph" id="ph"></div><img id="img" alt=""><div class="hab" id="hab"></div><div class="credit" id="credit"></div></div>
+  <div class="body">
+    <h2 class="name" id="name"></h2>
+    <p class="sci" id="sci"></p>
+    <span class="status" id="status"></span>
+
+<style>
+.span{margin:18px 0 4px}
+.lbl{font-size:12px;font-weight:600;color:var(--soft);text-transform:none;margin:0 0 4px}
+.span b{font:700 20px/1.2 Fraunces,Georgia,serif}
+.span small{color:var(--soft);font-size:14px;margin-left:6px;white-space:nowrap}
+.bar{position:relative;height:44px;margin-top:8px}
+.track{position:absolute;left:0;right:0;top:12px;height:8px;border-radius:4px;background:var(--chip)}
+.seg{position:absolute;top:8px;height:16px;border-radius:8px;background:var(--hab2);min-width:10px}
+.me{position:absolute;top:2px;width:2px;height:28px;background:var(--ink);opacity:.55}
+.me span{position:absolute;top:30px;transform:translateX(-50%);font-size:11px;color:var(--soft);white-space:nowrap}
+.scale{position:absolute;top:30px;font-size:11px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--chip);border-radius:14px;padding:10px 12px}
+.stat p{margin:0}.stat .v{font-weight:600;font-size:15px;line-height:1.35}
+.fact{margin:18px 0 0;padding:16px 16px 16px 18px;border-radius:16px;background:color-mix(in srgb,var(--hab2) 10%,var(--card));border-left:4px solid var(--hab2);font-size:17px;line-height:1.55}
+.fact .lbl{color:var(--hab2);font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fact{background:color-mix(in srgb,var(--hab2) 22%,var(--card))}:root:not([data-theme=light]) .fact .lbl{color:color-mix(in srgb,var(--hab2) 40%,#fff)}:root:not([data-theme=light]) .seg{background:color-mix(in srgb,var(--hab2) 60%,#fff)}}
+:root[data-theme=dark] .fact{background:color-mix(in srgb,var(--hab2) 22%,var(--card))}:root[data-theme=dark] .fact .lbl{color:color-mix(in srgb,var(--hab2) 40%,#fff)}:root[data-theme=dark] .seg{background:color-mix(in srgb,var(--hab2) 60%,#fff)}
+.more{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;font-size:14px}
+.more a{color:var(--soft)}
+.share{display:flex;align-items:center;gap:6px;font-weight:600;padding:10px 14px;border-radius:12px;background:var(--chip);min-height:44px}
+.share svg{width:18px;height:18px}
+</style>
+    <div class="span" id="span"></div>
+    <div class="grid" id="grid"></div>
+    <div class="fact"><p class="lbl">Did you know?</p><span id="fact"></span></div>
+    <div class="more"><a id="wiki" href="#" target="_blank" rel="noopener">Read more on Wikipedia</a><button class="share" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span id="shareTxt">Share</span></button></div>
+  </div>
+</article>
+
+<style>
+nav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:#fff;gap:10px}
+nav button{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.14);font-weight:600;font-size:15px}
+nav button:disabled{opacity:.35;cursor:default}
+nav button svg{width:18px;height:18px}
+#today[hidden]{display:none}
+.foot{color:rgba(255,255,255,.7);text-align:center;font-size:13px;margin-top:18px}
+</style>
+<nav>
+  <button id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Earlier</button>
+  <button id="today" hidden>Today</button>
+  <button id="next" aria-label="Next day">Later<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<p class="foot" id="foot"></p>
+</div>
+
+<script src="birds.js"></script>
+<script>
+{
+const B=window.BIRDS,N=B.length,$=id=>document.getElementById(id);
+const HAB={
+  forest:{l:'Forest',c:['#23463a','#2f6b52'],i:'<path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/>'},
+  rainforest:{l:'Rainforest',c:['#173f2b','#22663f'],i:'<path d="M12 21V9"/><path d="M12 9C9 5 5 5 3 7c3 0 6 1 9 2zM12 9c3-4 7-4 9-2-3 0-6 1-9 2zM12 12c-2-3-6-3-8-1M12 12c2-3 6-3 8-1"/>'},
+  wetland:{l:'Wetland',c:['#1c4b5c','#2a6b7d'],i:'<path d="M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M7 14V5M11 14V8M7 5c1 0 2 1 2 2"/>'},
+  ocean:{l:'Ocean',c:['#173a63','#245489'],i:'<path d="M2 10c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1"/><path d="M2 16c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1"/>'},
+  mountain:{l:'Mountains',c:['#3e4361','#585e86'],i:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 11l1.5 1.5 1.5-1.5"/>'},
+  polar:{l:'Polar',c:['#355f7a','#4d85a6'],i:'<path d="M12 2v20M4 6l16 12M20 6L4 18"/><path d="M9 3l3 3 3-3M9 21l3-3 3 3"/>'},
+  grassland:{l:'Grassland',c:['#6e5418','#987528'],i:'<path d="M3 20h18"/><path d="M6 20c0-5-2-8-3-9M10 20c0-6 1-10 2-12M14 20c0-5 2-8 4-10M18 20c0-3 1-5 3-6"/>'},
+  desert:{l:'Desert',c:['#8a4424','#b0623a'],i:'<path d="M3 20h18"/><path d="M11 20V6a2 2 0 0 1 4 0v14"/><path d="M11 13H8a1.5 1.5 0 0 1-1.5-1.5V9M15 11h2a1.5 1.5 0 0 0 1.5-1.5V8"/>'},
+  garden:{l:'Gardens & towns',c:['#5c3754','#80507a'],i:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'}
+};
+const ST={LC:['Least Concern','#3fae6a'],NT:['Near Threatened','#a8c23a'],VU:['Vulnerable','#e6a82e'],EN:['Endangered','#e8692e'],CR:['Critically Endangered','#d63a3a']};
+const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const BIRD_SIL='<svg viewBox="0 0 100 70" fill="currentColor"><path d="M8 40c10-2 18-8 26-18 6-8 16-12 26-8l12-6-2 8c8 4 12 12 10 22-2 14-16 24-34 24-12 0-22-4-28-12l-10 4 4-8z"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* the same bird for everyone on a given date; order shuffled once so habitats mix */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ORDER=(()=>{const r=rng(1207),o=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o})();
+const dayNum=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const today=()=>new Date();
+let off=0;
+const birdFor=d=>B[ORDER[((dayNum(d)%N)+N)%N]];
+const dateFor=o=>{const d=today();d.setDate(d.getDate()+o);return d};
+
+const cm2ft=c=>(c/30.48).toFixed(1);
+function spanHTML(b){
+  if(!b.w)return `<p class="lbl">Size</p><b>${esc(b.z)}</b>`;
+  const[a,z]=b.w,same=a===z,max=360;
+  const txt=same?`${a} cm`:`${a}–${z} cm`,ft=same?`${cm2ft(a)} ft`:`${cm2ft(a)}–${cm2ft(z)} ft`;
+  const L=a/max*100,Wd=Math.max(1.5,(z-a)/max*100),me=170/max*100;
+  return `<p class="lbl">Wingspan</p><b>${txt}</b><small>${ft}</small>
+  <div class="bar" aria-hidden="true"><div class="track"></div><div class="seg" style="left:${L}%;width:${Wd}%"></div>
+  <div class="me" style="left:${me}%"><span>your arm span</span></div><span class="scale" style="left:0">0</span><span class="scale" style="right:0">3.5 m</span></div>`;
+}
+
+/* photo: Wikipedia's lead image for the article, with the photographer and licence from Commons */
+const IMGKEY='db-img-v1-';
+async function getPhoto(t){
+  try{const c=JSON.parse(localStorage.getItem(IMGKEY+t));if(c&&c.src)return c}catch(e){}
+  const api='https://en.wikipedia.org/w/api.php?format=json&origin=*&formatversion=2&action=query&redirects=1';
+  const r=await fetch(`${api}&prop=pageimages&piprop=thumbnail|name&pithumbsize=1000&titles=${encodeURIComponent(t)}`).then(r=>r.json());
+  const pg=r.query&&r.query.pages&&r.query.pages[0];
+  if(!pg||!pg.thumbnail)throw new Error('no image');
+  const out={src:pg.thumbnail.source,file:pg.pageimage,artist:'',lic:''};
+  try{
+    const m=await fetch(`${api}&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles=${encodeURIComponent('File:'+pg.pageimage)}`).then(r=>r.json());
+    const md=m.query.pages[0].imageinfo[0].extmetadata;
+    const tmp=document.createElement('div');tmp.innerHTML=(md.Artist&&md.Artist.value)||'';
+    out.artist=tmp.textContent.replace(/\s+/g,' ').trim().slice(0,60);out.lic=(md.LicenseShortName&&md.LicenseShortName.value)||'';
+  }catch(e){}
+  try{localStorage.setItem(IMGKEY+t,JSON.stringify(out))}catch(e){}
+  return out;
+}
+let renderTok=0;
+function render(dir){
+  const d=dateFor(off),b=birdFor(d),tok=++renderTok;
+  const h=HAB[b.h[0]];
+  document.documentElement.style.setProperty('--hab',h.c[0]);document.documentElement.style.setProperty('--hab2',h.c[1]);
+  document.querySelector('meta[name=theme-color]').setAttribute('content',h.c[0]);
+  $('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  $('name').textContent=b.n;$('sci').textContent=b.s;
+  const st=ST[b.st];$('status').innerHTML=`<i></i>${st[0]}`;$('status').style.setProperty('--st',st[1]);
+  $('hab').innerHTML=b.h.slice(0,2).map(k=>`<span>${ico(HAB[k].i)}${HAB[k].l}</span>`).join('');
+  $('span').innerHTML=spanHTML(b);
+  $('grid').innerHTML=[['Eats',b.d],['Lives in',b.r]].map(([k,v])=>`<div class="stat"><p class="lbl">${k}</p><p class="v">${esc(v)}</p></div>`).join('');
+  $('fact').textContent=b.f;
+  $('wiki').href='https://en.wikipedia.org/wiki/'+encodeURIComponent(b.t.replace(/ /g,'_'));
+  $('prev').disabled=off<=-(N-1);$('next').disabled=off>=0;$('today').hidden=off===0;
+  $('foot').textContent=off===0?'A new bird arrives every day.':'';
+  const card=$('card');card.classList.remove('in','inL');void card.offsetWidth;card.classList.add(dir<0?'inL':'in');
+  // photo
+  const img=$('img');img.classList.remove('ok');img.removeAttribute('src');img.alt=b.n;
+  $('ph').innerHTML=BIRD_SIL;$('credit').textContent='';
+  getPhoto(b.t).then(p=>{
+    if(tok!==renderTok)return;
+    img.onload=()=>{if(tok===renderTok){img.classList.add('ok');$('ph').innerHTML=''}};
+    img.src=p.src;
+    const who=[p.artist,p.lic].filter(Boolean).join(' · ');
+    $('credit').innerHTML=`Photo${who?': '+esc(who):''} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+  }).catch(()=>{});
+}
+const go=o=>{const nv=Math.max(-(N-1),Math.min(0,o));if(nv===off)return;const dir=nv<off?-1:1;off=nv;render(dir)};
+$('prev').onclick=()=>go(off-1);$('next').onclick=()=>go(off+1);$('today').onclick=()=>go(0);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(off-1);if(e.key==='ArrowRight')go(off+1)});
+// swipe
+let sx=null,sy=0;const card=$('card');
+card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+card.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(off+(dx<0?1:-1))},{passive:true});
+// share
+$('share').onclick=async()=>{
+  const b=birdFor(dateFor(off)),text=`Bird of the Day: ${b.n}. ${b.f}`;
+  try{if(navigator.share){await navigator.share({title:b.n,text,url:location.href.split('#')[0]});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);$('shareTxt').textContent='Copied';setTimeout(()=>$('shareTxt').textContent='Share',1600)}catch(e){}
+};
+// a new day while the app stays open
+let shown=dayNum(today());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dayNum(today())!==shown){shown=dayNum(today());off=0;render(1)}});
+render(1);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
