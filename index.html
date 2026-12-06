@@ -158,8 +158,11 @@ const dateFor=o=>{const d=today();d.setDate(d.getDate()+o);return d};
 
 const cm2ft=c=>(c/30.48).toFixed(1);
 /* wingspan guessing game: one number per bird (middle of its range), win within TOL cm */
-const TOL=15,MAX=350,GKEY='db-guess-v1';
+const TOL=15,MAX=350,GKEY='db-guess-v2';
 let G={};try{G=JSON.parse(localStorage.getItem(GKEY))||{}}catch(e){}
+/* each guess remembers its bird, so adding birds later never mixes up old results */
+const BY=Object.fromEntries(B.map(b=>[b.t,b]));
+const gv=(k,b)=>{const e=G[k];return e&&e.t===b.t?e.g:null};
 const saveG=()=>{try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}};
 const span=b=>b.w?Math.round((b.w[0]+b.w[1])/2):null;
 const dkey=d=>String(dayNum(d));
@@ -170,7 +173,7 @@ const barHTML=(b,g)=>`<div class="bar" aria-hidden="true"><div class="track"></d
   <span class="scale" style="left:0">0</span><span class="scale" style="right:0">3.5 m</span></div>`;
 function spanHTML(b,d){
   if(!b.w)return `<p class="lbl">Size</p><b>${esc(b.z)}</b><p class="tip">No wingspan guess today.</p>`;
-  const g=G[dkey(d)];
+  const g=gv(dkey(d),b);
   if(g==null)return `<p class="q">How wide are its wings?</p><p class="tip">Guess the wingspan, tip to tip. Within ${TOL} cm wins.</p>
     <form class="guess" id="gf"><label><input id="gi" type="number" inputmode="numeric" min="1" max="999" placeholder="Your guess" aria-label="Wingspan guess in centimetres"><span>cm</span></label><button id="gb" disabled>Guess</button></form>${barHTML(b,null)}`;
   const w=span(b),diff=g-w,win=Math.abs(diff)<=TOL;
@@ -180,15 +183,15 @@ function spanHTML(b,d){
 }
 function stats(){
   const keys=Object.keys(G);let won=0;
-  for(const k of keys){const b=B[ORDER[((+k%N)+N)%N]];if(b.w&&Math.abs(G[k]-span(b))<=TOL)won++}
-  let streak=0,d=dayNum(today());if(G[d]==null)d--;
-  for(;;d--){const b=B[ORDER[((d%N)+N)%N]];if(!b.w)continue;if(G[d]==null)break;if(Math.abs(G[d]-span(b))>TOL)break;streak++;if(streak>9999)break}
+  for(const k of keys){const b=BY[G[k].t];if(b&&b.w&&Math.abs(G[k].g-span(b))<=TOL)won++}
+  let streak=0,d=dayNum(today());const at=x=>B[ORDER[((x%N)+N)%N]];if(gv(d,at(d))==null)d--;
+  for(let n=0;n<4000;n++,d--){const b=at(d);if(!b.w)continue;const g=gv(d,b);if(g==null||Math.abs(g-span(b))>TOL)break;streak++}
   return {played:keys.length,won,streak};
 }
 function wireGame(b,d){
   const f=$('gf');if(!f)return;const i=$('gi'),btn=$('gb');
   i.oninput=()=>{btn.disabled=!(+i.value>0)};
-  f.onsubmit=e=>{e.preventDefault();const v=Math.round(+i.value);if(!(v>0))return;G[dkey(d)]=v;saveG();i.blur();$('span').innerHTML=spanHTML(b,d);foot()};
+  f.onsubmit=e=>{e.preventDefault();const v=Math.round(+i.value);if(!(v>0))return;G[dkey(d)]={t:b.t,g:v};saveG();i.blur();$('span').innerHTML=spanHTML(b,d);foot()};
 }
 function foot(){
   const st=stats();
@@ -250,7 +253,7 @@ card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].c
 card.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(off+(dx<0?1:-1))},{passive:true});
 // share
 $('share').onclick=async()=>{
-  const d=dateFor(off),b=birdFor(d),g=G[dkey(d)],w=span(b);
+  const d=dateFor(off),b=birdFor(d),g=gv(dkey(d),b),w=span(b);
   const res=(b.w&&g!=null)?(Math.abs(g-w)<=TOL?` I guessed its wingspan within ${Math.abs(g-w)} cm!`:` Its wingspan is ${w} cm; I guessed ${g}.`):'';
   const text=`Bird of the Day: ${b.n}.${res} ${b.f}`;
   try{if(navigator.share){await navigator.share({title:b.n,text,url:location.href.split('#')[0]});return}}catch(e){if(e&&e.name==='AbortError')return}
