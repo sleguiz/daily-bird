@@ -76,13 +76,29 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd76a;outline-offset:2p
 .me{position:absolute;top:2px;width:2px;height:28px;background:var(--ink);opacity:.55}
 .me span{position:absolute;top:30px;transform:translateX(-50%);font-size:11px;color:var(--soft);white-space:nowrap}
 .scale{position:absolute;top:30px;font-size:11px;color:var(--soft)}
+.dot{position:absolute;top:6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--hab2);box-shadow:0 0 0 3px var(--card)}
+.gs{position:absolute;top:6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:3px solid var(--ink);background:var(--card)}
+.guess{display:flex;gap:8px;margin-top:8px}
+.guess label{flex:1;display:flex;align-items:center;background:var(--chip);border-radius:14px;padding:0 14px;border:2px solid transparent}
+.guess label:focus-within{border-color:var(--hab2)}
+.guess input{flex:1;width:100%;min-height:48px;border:0;background:none;color:var(--ink);font:600 20px Figtree,system-ui,sans-serif;outline:none;-moz-appearance:textfield}
+.guess input::-webkit-outer-spin-button,.guess input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.guess label span{color:var(--soft);font-weight:600}
+.guess button{min-height:52px;padding:0 20px;border-radius:14px;background:var(--hab2);color:#fff;font-weight:700;font-size:16px}
+.guess button:disabled{opacity:.45}
+.q{font:700 20px/1.2 Fraunces,Georgia,serif;margin:0}
+.tip{font-size:13px;color:var(--soft);margin:6px 0 0}
+.key{display:flex;align-items:center;gap:6px;margin-top:2px}.key i{width:12px;height:12px;border-radius:50%;display:inline-block}.key .k1{background:var(--hab2)}.key .k2{border:2.5px solid var(--ink);margin-left:8px}
+.res{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;font-weight:600;font-size:15px;background:var(--rc);color:#fff;animation:pop .4s}
+.res svg{width:22px;height:22px;flex:none}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .stat{background:var(--chip);border-radius:14px;padding:10px 12px}
 .stat p{margin:0}.stat .v{font-weight:600;font-size:15px;line-height:1.35}
 .fact{margin:18px 0 0;padding:16px 16px 16px 18px;border-radius:16px;background:color-mix(in srgb,var(--hab2) 10%,var(--card));border-left:4px solid var(--hab2);font-size:17px;line-height:1.55}
 .fact .lbl{color:var(--hab2);font-weight:700}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fact{background:color-mix(in srgb,var(--hab2) 22%,var(--card))}:root:not([data-theme=light]) .fact .lbl{color:color-mix(in srgb,var(--hab2) 40%,#fff)}:root:not([data-theme=light]) .seg{background:color-mix(in srgb,var(--hab2) 60%,#fff)}}
-:root[data-theme=dark] .fact{background:color-mix(in srgb,var(--hab2) 22%,var(--card))}:root[data-theme=dark] .fact .lbl{color:color-mix(in srgb,var(--hab2) 40%,#fff)}:root[data-theme=dark] .seg{background:color-mix(in srgb,var(--hab2) 60%,#fff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fact{background:color-mix(in srgb,var(--hab2) 22%,var(--card))}:root:not([data-theme=light]) .fact .lbl{color:color-mix(in srgb,var(--hab2) 40%,#fff)}:root:not([data-theme=light]) .dot,:root:not([data-theme=light]) .seg{background:color-mix(in srgb,var(--hab2) 60%,#fff)}}
+:root[data-theme=dark] .fact{background:color-mix(in srgb,var(--hab2) 22%,var(--card))}:root[data-theme=dark] .fact .lbl{color:color-mix(in srgb,var(--hab2) 40%,#fff)}:root[data-theme=dark] .dot,:root[data-theme=dark] .seg{background:color-mix(in srgb,var(--hab2) 60%,#fff)}
 .more{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;font-size:14px}
 .more a{color:var(--soft)}
 .share{display:flex;align-items:center;gap:6px;font-weight:600;padding:10px 14px;border-radius:12px;background:var(--chip);min-height:44px}
@@ -141,14 +157,42 @@ const birdFor=d=>B[ORDER[((dayNum(d)%N)+N)%N]];
 const dateFor=o=>{const d=today();d.setDate(d.getDate()+o);return d};
 
 const cm2ft=c=>(c/30.48).toFixed(1);
-function spanHTML(b){
-  if(!b.w)return `<p class="lbl">Size</p><b>${esc(b.z)}</b>`;
-  const[a,z]=b.w,same=a===z,max=360;
-  const txt=same?`${a} cm`:`${a}–${z} cm`,ft=same?`${cm2ft(a)} ft`:`${cm2ft(a)}–${cm2ft(z)} ft`;
-  const L=a/max*100,Wd=Math.max(1.5,(z-a)/max*100),me=170/max*100;
-  return `<p class="lbl">Wingspan</p><b>${txt}</b><small>${ft}</small>
-  <div class="bar" aria-hidden="true"><div class="track"></div><div class="seg" style="left:${L}%;width:${Wd}%"></div>
-  <div class="me" style="left:${me}%"><span>your arm span</span></div><span class="scale" style="left:0">0</span><span class="scale" style="right:0">3.5 m</span></div>`;
+/* wingspan guessing game: one number per bird (middle of its range), win within TOL cm */
+const TOL=15,MAX=350,GKEY='db-guess-v1';
+let G={};try{G=JSON.parse(localStorage.getItem(GKEY))||{}}catch(e){}
+const saveG=()=>{try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}};
+const span=b=>b.w?Math.round((b.w[0]+b.w[1])/2):null;
+const dkey=d=>String(dayNum(d));
+const pos=c=>Math.max(0,Math.min(100,c/MAX*100));
+const barHTML=(b,g)=>`<div class="bar" aria-hidden="true"><div class="track"></div>
+  <div class="me" style="left:${pos(170)}%"><span>your arm span</span></div>
+  ${g!=null?`<div class="gs" style="left:${pos(g)}%"></div><div class="dot" style="left:${pos(span(b))}%"></div>`:''}
+  <span class="scale" style="left:0">0</span><span class="scale" style="right:0">3.5 m</span></div>`;
+function spanHTML(b,d){
+  if(!b.w)return `<p class="lbl">Size</p><b>${esc(b.z)}</b><p class="tip">No wingspan guess today.</p>`;
+  const g=G[dkey(d)];
+  if(g==null)return `<p class="q">How wide are its wings?</p><p class="tip">Guess the wingspan, tip to tip. Within ${TOL} cm wins.</p>
+    <form class="guess" id="gf"><label><input id="gi" type="number" inputmode="numeric" min="1" max="999" placeholder="Your guess" aria-label="Wingspan guess in centimetres"><span>cm</span></label><button id="gb" disabled>Guess</button></form>${barHTML(b,null)}`;
+  const w=span(b),diff=g-w,win=Math.abs(diff)<=TOL;
+  const msg=win?(diff===0?'Spot on!':`Got it! ${Math.abs(diff)} cm off.`):`Not quite: ${Math.abs(diff)} cm too ${diff>0?'wide':'narrow'}.`;
+  return `<p class="lbl">Wingspan</p><b>${w} cm</b><small>${cm2ft(w)} ft · you said ${g} cm</small>
+  <div class="res" style="--rc:${win?'#2e8b57':'#c9772b'}">${win?ico('<path d="M5 12l5 5 9-10"/>'):ico('<path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>')}${msg}</div>${barHTML(b,g)}<p class="tip key"><i class="k1"></i>actual <i class="k2"></i>your guess</p>`;
+}
+function stats(){
+  const keys=Object.keys(G);let won=0;
+  for(const k of keys){const b=B[ORDER[((+k%N)+N)%N]];if(b.w&&Math.abs(G[k]-span(b))<=TOL)won++}
+  let streak=0,d=dayNum(today());if(G[d]==null)d--;
+  for(;;d--){const b=B[ORDER[((d%N)+N)%N]];if(!b.w)continue;if(G[d]==null)break;if(Math.abs(G[d]-span(b))>TOL)break;streak++;if(streak>9999)break}
+  return {played:keys.length,won,streak};
+}
+function wireGame(b,d){
+  const f=$('gf');if(!f)return;const i=$('gi'),btn=$('gb');
+  i.oninput=()=>{btn.disabled=!(+i.value>0)};
+  f.onsubmit=e=>{e.preventDefault();const v=Math.round(+i.value);if(!(v>0))return;G[dkey(d)]=v;saveG();i.blur();$('span').innerHTML=spanHTML(b,d);foot()};
+}
+function foot(){
+  const st=stats();
+  $('foot').textContent=st.played?`${st.won} of ${st.played} guessed right${st.streak>1?` · ${st.streak}-day streak`:''}`:(off===0?'A new bird arrives every day.':'');
 }
 
 /* photo: Wikipedia's lead image for the article, with the photographer and licence from Commons */
@@ -179,12 +223,12 @@ function render(dir){
   $('name').textContent=b.n;$('sci').textContent=b.s;
   const st=ST[b.st];$('status').innerHTML=`<i></i>${st[0]}`;$('status').style.setProperty('--st',st[1]);
   $('hab').innerHTML=b.h.slice(0,2).map(k=>`<span>${ico(HAB[k].i)}${HAB[k].l}</span>`).join('');
-  $('span').innerHTML=spanHTML(b);
+  $('span').innerHTML=spanHTML(b,d);wireGame(b,d);
   $('grid').innerHTML=[['Eats',b.d],['Lives in',b.r]].map(([k,v])=>`<div class="stat"><p class="lbl">${k}</p><p class="v">${esc(v)}</p></div>`).join('');
   $('fact').textContent=b.f;
   $('wiki').href='https://en.wikipedia.org/wiki/'+encodeURIComponent(b.t.replace(/ /g,'_'));
   $('prev').disabled=off<=-(N-1);$('next').disabled=off>=0;$('today').hidden=off===0;
-  $('foot').textContent=off===0?'A new bird arrives every day.':'';
+  foot();
   const card=$('card');card.classList.remove('in','inL');void card.offsetWidth;card.classList.add(dir<0?'inL':'in');
   // photo
   const img=$('img');img.classList.remove('ok');img.removeAttribute('src');img.alt=b.n;
@@ -206,7 +250,9 @@ card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].c
 card.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(off+(dx<0?1:-1))},{passive:true});
 // share
 $('share').onclick=async()=>{
-  const b=birdFor(dateFor(off)),text=`Bird of the Day: ${b.n}. ${b.f}`;
+  const d=dateFor(off),b=birdFor(d),g=G[dkey(d)],w=span(b);
+  const res=(b.w&&g!=null)?(Math.abs(g-w)<=TOL?` I guessed its wingspan within ${Math.abs(g-w)} cm!`:` Its wingspan is ${w} cm; I guessed ${g}.`):'';
+  const text=`Bird of the Day: ${b.n}.${res} ${b.f}`;
   try{if(navigator.share){await navigator.share({title:b.n,text,url:location.href.split('#')[0]});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);$('shareTxt').textContent='Copied';setTimeout(()=>$('shareTxt').textContent='Share',1600)}catch(e){}
 };
